@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d34">
+<title>Adventskalender für Laura</title>
+<style>
+:root{
+  --forest:#183d34; --forest2:#244d42; --cream:#f6efdf; --paper:#fffaf0;
+  --gold:#c9a66b; --ink:#26352e; --muted:#766f61; --red:#9c5147;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(201,166,107,.18), transparent 32%),
+    radial-gradient(ellipse at 90% 85%, rgba(36,77,66,.14), transparent 35%),
+    var(--cream);
+}
+header{
+  text-align:center; padding:48px 18px 24px; color:var(--forest);
+}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font:11px Arial,sans-serif;color:var(--red)}
+h1{font-size:clamp(2rem,6vw,3.5rem);font-weight:normal;margin:12px 0 10px}
+.subtitle{font-size:1.08rem;color:var(--muted);font-style:italic;margin:0}
+.intro{max-width:560px;margin:18px auto 0;line-height:1.6;color:#5e6258;font-size: .98rem}
+main{max-width:920px;margin:0 auto;padding:12px 20px 58px}
+.calendar{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;
+}
+.door{
+  min-height:116px;border:1px solid rgba(201,166,107,.8);border-radius:13px;
+  background:linear-gradient(145deg,#285346,#173b32);color:#fff8e9;
+  box-shadow:0 5px 12px rgba(36,52,42,.12);cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  overflow:hidden;
+}
+.door:before{content:"";position:absolute;inset:6px;border:1px solid rgba(232,211,170,.35);border-radius:8px;pointer-events:none}
+.door:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 9px 18px rgba(36,52,42,.2)}
+.door .number{font-size:2rem;line-height:1}
+.door .ornament{font:10px Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#e7d4ae}
+.door:disabled{cursor:not-allowed;filter:saturate(.65);opacity:.7}
+.door:disabled .ornament{color:#d7c9ae}
+.door.opened{background:linear-gradient(145deg,#9a7650,#76563b)}
+.door.opened .ornament{color:#fff0d1}
+footer{text-align:center;padding:0 18px 36px;color:var(--muted);font:12px Arial,sans-serif}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(13,29,24,.72);display:none;
+  align-items:center;justify-content:center;padding:18px;z-index:5;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--paper);
+  border-radius:18px;padding:25px 22px 22px;position:relative;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);animation:appear .25s ease-out;
+}
+@keyframes appear{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.close{position:absolute;right:13px;top:10px;border:0;background:transparent;font-size:27px;color:var(--muted);cursor:pointer}
+.modal-kicker{font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:8px 0}
+.modal h2{font-size:1.8rem;font-weight:normal;color:var(--forest);margin:6px 0 17px}
+.modal img{display:none;width:100%;max-height:390px;object-fit:cover;border-radius:10px;margin:0 auto 17px}
+.modal p{font-size:1.08rem;line-height:1.65;white-space:pre-line;margin:0 auto 8px;max-width:470px}
+.hint{font:12px Arial,sans-serif;color:var(--muted);margin-top:18px}
+@media(max-width:560px){
+  header{padding-top:34px}
+  .calendar{gap:9px}
+  .door{min-height:91px;border-radius:10px}
+  .door .number{font-size:1.65rem}
+  .door .ornament{font-size:8px}
+  main{padding-left:13px;padding-right:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Eine kleine Überraschung im Dezember</div>
+  <h1>Adventskalender für Laura <span aria-hidden="true">♥</span></h1>
+  <p class="subtitle">24 kleine Momente nur für dich</p>
+  <p class="intro">Jeden Tag wartet eine kleine Erinnerung, ein lieber Gedanke oder eine Überraschung auf dich. Ich wünsche dir ganz viel Freude beim Öffnen. ❤️</p>
+</header>
+
+<main>
+  <section class="calendar" id="calendar" aria-label="Adventskalender mit 24 Türchen"></section>
+</main>
+<footer>Mit Liebe gemacht · Dezember 2026</footer>
+
+<div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="modal">
+    <button class="close" id="close" aria-label="Schliessen">&times;</button>
+    <div class="modal-kicker" id="modalKicker">Deine Überraschung</div>
+    <h2 id="modalTitle">Türchen 1</h2>
+    <img id="modalImage" alt="Eine gemeinsame Erinnerung">
+    <p id="modalMessage"></p>
+    <div class="hint">❤️ Für dich</div>
+  </article>
+</div>
+
+<script>
+/*
+  INHALTE ANPASSEN:
+  - Ändere bei jedem Tag den Text in "message".
+  - Für ein Foto trägst du bei "image" den Dateinamen ein,
+    z.B. "bilder/foto-01.jpg".
+  - Lege das Foto mit genau diesem Namen in den Ordner "bilder".
+  - Wenn du kein Foto möchtest, lasse image: "" stehen.
+*/
+const entries = [
+  { message: "Jede Tag es Bild us 8 Jahr", image: "bilder/kalender1.jpeg" },
+  { message: "wieso simer so ahgspannt", image: "bilder/kalender2.jpeg" },
+  { message: "Grimasse chöimer", image: "bilder/kalender3.jpeg" },
+  { message: "die erste Ferie", image: "bilder/kalender4.jpeg" },
+  { message: "und hie mis absolute lieblingsbild", image: "bilder/kalender5.jpeg" },
+  { message: "isch äuä chalt gsi", image: "bilder/kalender6.jpeg" },
+  { message: "Corona-zyt", image: "bilder/kalender7.jpeg" },
+  { message: "z'berg", image: "bilder/kalender8.jpeg" },
+  { message: "süess", image: "bilder/kalender9.jpeg" },
+  { message: "z'lugano früsch verliebt", image: "bilder/kalender10.jpeg" },
+  { message: "nach üsere velotour", image: "bilder/kalender11.jpeg" },
+  { message: "in griecheland", image: "bilder/kalender12.jpeg" },
+  { message: "weisch no wie heiss dases isch gsi", image: "bilder/kalender13.jpeg" },
+  { message: ":)", image: "bilder/kalender14.jpeg" },
+  { message: "das mer schön werde", image: "bilder/kalender15.jpeg" },
+  { message: "wellnessen", image: "bilder/kalender16.jpeg" },
+  { message: "und gad nomau, i denke bim schribe gad ah die duschi dört", image: "bilder/kalender17.jpeg" },
+  { message: "uund nomau, und ah d'umkleide denki ou:)", image: "bilder/kalender18.jpeg" },
+  { message: "zämä z'sizilie", image: "bilder/kalender19.jpeg" },
+  { message: "und gad nomau in griecheland, do simer hübschi", image: "bilder/kalender20.jpeg" },
+  { message: "und bi üsem lieblingsspanier, müesse wider mou ga", image: "bilder/kalender21.jpeg" },
+  { message: "scho mau üebe hürote", image: "bilder/kalender22.jpeg" },
+  { message: "wandermüüs", image: "bilder/kalender23.jpeg" },
+  { message: "Frohe Weihnachten, buber! I liebe di und freue mi uf 1000 witeri gmeinsami momente", image: "bilder/kalender24.jpeg" }
+];
+
+// Der Kalender ist auf Dezember 2026 eingestellt.
+// Zum Testen kannst du TEST_MODE auf true setzen; dann sind alle Türchen offen.
+const TEST_MODE = false;
+const YEAR = 2026;
+
+const calendar = document.getElementById("calendar");
+const backdrop = document.getElementById("backdrop");
+const modalTitle = document.getElementById("modalTitle");
+const modalMessage = document.getElementById("modalMessage");
+const modalImage = document.getElementById("modalImage");
+
+function isUnlocked(day) {
+  if (TEST_MODE) return true;
+  const now = new Date();
+  if (now.getFullYear() > YEAR) return true;
+  if (now.getFullYear() < YEAR) return false;
+  if (now.getMonth() > 11) return true;
+  if (now.getMonth() < 11) return false;
+  return now.getDate() >= day;
+}
+
+function openDoor(day) {
+  const entry = entries[day - 1];
+  modalTitle.textContent = `Türchen ${day}`;
+  modalMessage.textContent = entry.message;
+  if (entry.image) {
+    modalImage.src = entry.image;
+    modalImage.style.display = "block";
+    modalImage.onerror = () => { modalImage.style.display = "none"; };
+  } else {
+    modalImage.removeAttribute("src");
+    modalImage.style.display = "none";
+  }
+  backdrop.classList.add("show");
+}
+
+for (let day = 1; day <= 24; day++) {
+  const button = document.createElement("button");
+  const unlocked = isUnlocked(day);
+  button.className = "door" + (unlocked ? " opened" : "");
+  button.disabled = !unlocked;
+  button.innerHTML = `<span class="number">${day}</span><span class="ornament">${unlocked ? "Öffnen" : "Noch verschlossen"}</span>`;
+  button.setAttribute("aria-label", unlocked ? `Türchen ${day} öffnen` : `Türchen ${day} ist noch verschlossen`);
+  if (unlocked) button.addEventListener("click", () => openDoor(day));
+  calendar.appendChild(button);
+}
+
+function closeModal(){ backdrop.classList.remove("show"); }
+document.getElementById("close").addEventListener("click", closeModal);
+backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+</script>
+</body>
+</html>

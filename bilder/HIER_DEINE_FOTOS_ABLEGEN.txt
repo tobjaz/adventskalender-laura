@@ -1,0 +1,2 @@
+Lege deine Fotos hier ab, z.B. foto-01.jpg, foto-02.jpg usw.
+Trage den jeweiligen Dateinamen anschliessend in index.html beim passenden Tag ein.
